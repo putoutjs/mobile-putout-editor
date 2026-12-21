@@ -5,7 +5,9 @@ import DefaultTransform from './Transform/DefaultTransform.js';
 import DefaultFilesystemTransform from './Transform/DefaultFilesystemTransform.js';
 import DefaultSettings from './Gist/DefaultSettings.js';
 
-const isNonEmptyString = (a) => typeof a === 'string' && a.length > 0;
+const isString = (a) => typeof a === 'string';
+
+const isNonEmptyString = (a) => isString(a) && a.length > 0;
 
 test('defaults: DefaultSource is a non-empty string', (t) => {
     const result = isNonEmptyString(DefaultSource);
@@ -60,7 +62,11 @@ test('defaults: DefaultFilesystemTransform has report and fix', (t) => {
 });
 
 test('defaults: DefaultSettings: version, parser and tool', (t) => {
-    const {v, parserID, toolID} = DefaultSettings;
+    const {
+        v,
+        parserID,
+        toolID,
+    } = DefaultSettings;
     
     const result = {
         v,

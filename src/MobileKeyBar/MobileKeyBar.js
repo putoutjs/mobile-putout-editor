@@ -132,9 +132,16 @@ function Bar() {
     };
     
     return (
-        <div className="mobile-key-bar" role="toolbar" aria-label="Editor keys" style={{
-            bottom,
-        }} onPointerDown={keepFocus} onMouseDown={keepFocus}>
+        <div
+            className="mobile-key-bar"
+            role="toolbar"
+            aria-label="Editor keys"
+            style={{
+                bottom,
+            }}
+            onPointerDown={keepFocus}
+            onMouseDown={keepFocus}
+        >
             {KEYS.map(toButton)}
         </div>
     );

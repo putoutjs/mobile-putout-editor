@@ -1,15 +1,18 @@
 import {randomUUID} from 'node:crypto';
 import {mkdir, writeFile} from 'node:fs/promises';
-import {test as base, expect} from '@playwright/test';
+import {test as base} from '@playwright/test';
 
-export {expect};
-
+export {expect} from '@playwright/test';
 export const test = base.extend({
     page: async ({page}, use) => {
         const requests = [];
         
         await page.route('https://esm.sh/**', (route) => {
-            requests.push(route.request().url());
+            requests.push(
+                route
+                    .request()
+                    .url(),
+            );
             route.abort();
         });
         
@@ -25,7 +28,9 @@ export const test = base.extend({
         if (!coverage)
             return;
         
-        await mkdir('.nyc_output', {recursive: true});
+        await mkdir('.nyc_output', {
+            recursive: true,
+        });
         await writeFile(`.nyc_output/${randomUUID()}.json`, JSON.stringify(coverage));
     },
 });

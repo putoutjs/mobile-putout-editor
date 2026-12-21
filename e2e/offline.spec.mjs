@@ -2,7 +2,11 @@ import {test, expect} from './fixtures.mjs';
 
 const open = async (page, name) => {
     await page.goto('/');
-    await page.getByRole('tab', {name}).click();
+    await page
+        .getByRole('tab', {
+            name,
+        })
+        .click();
 };
 
 test('offline: AST tab shows the Program of the default source', async ({page}) => {
@@ -18,7 +22,9 @@ test('offline: AST tab shows the Program of the default source', async ({page}) 
 test('offline: Source tab result is the transformed default source', async ({page}) => {
     await open(page, 'Source');
     
-    const result = page.locator('.cm-content').nth(1);
+    const result = page
+        .locator('.cm-content')
+        .nth(1);
     
     await expect(result).toContainText('if (');
     await expect(result).toContainText('else');
@@ -33,16 +39,24 @@ test('offline: Cooked tab shows the compiled transform', async ({page}) => {
     await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('offline: no request to esm.sh after visiting every tab', async ({page}) => {
+test('offline: no request to esm.sh after visiting every tab', async ({page}, t) => {
     await page.goto('/');
     
     for (const name of ['Source', 'AST', 'Cooked']) {
-        await page.getByRole('tab', {name}).click();
-        await expect(page.locator('.cm-content').first()).not.toBeEmpty();
+        await page
+            .getByRole('tab', {
+                name,
+            })
+            .click();
+        await expect(
+            page
+                .locator('.cm-content')
+                .first(),
+        ).not.toBeEmpty();
     }
     
     const result = page.esmRequests;
     const expected = [];
     
-    expect(result).toEqual(expected);
+    t.deepEqual(result, expected);
 });

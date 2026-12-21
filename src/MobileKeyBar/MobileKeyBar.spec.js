@@ -38,6 +38,7 @@ const mount = (overrides = {}) => {
         isVim = false,
         value = 'abc\ndef',
     } = overrides;
+    
     const {matchMedia} = globalThis;
     
     const coarse = {

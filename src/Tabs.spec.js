@@ -1,22 +1,28 @@
 import {test} from 'supertape';
-import {render, cleanup, fireEvent} from '@testing-library/react';
+import {
+    render,
+    cleanup,
+    fireEvent,
+} from '@testing-library/react';
 import MainTabs from './Tabs.js';
 import DefaultSource from './Source/DefaultSource.js';
 import DefaultTransform from './Transform/DefaultTransform.js';
 
 const noop = () => {};
 
-const mount = (props = {}) => render(<MainTabs
-    isVim={false}
-    gistReady={true}
-    source={DefaultSource}
-    transform={DefaultTransform}
-    setSource={noop}
-    setTransform={noop}
-    setError={noop}
-    setInfo={noop}
-    {...props}
-/>);
+const mount = (props = {}) => render(
+    <MainTabs
+        isVim={false}
+        gistReady={true}
+        source={DefaultSource}
+        transform={DefaultTransform}
+        setSource={noop}
+        setTransform={noop}
+        setError={noop}
+        setInfo={noop}
+        {...props}
+    />,
+);
 
 const editors = (container) => container.querySelectorAll('.cm-content');
 
@@ -32,6 +38,7 @@ test('tabs: four tab labels in order', (t) => {
     ];
     
     cleanup();
+    
     t.deepEqual(result, expected);
     t.end();
 });
@@ -46,6 +53,7 @@ test('tabs: Transform is selected on load', (t) => {
     const expected = 'true';
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -55,14 +63,12 @@ test('tabs: Transform panel has one editor with the transform', (t) => {
     
     const [editor] = editors(container);
     
-    const result = [
-        editors(container).length,
-        editor.textContent.includes('export const report'),
-    ];
+    const result = [editors(container).length, editor.textContent.includes('export const report')];
     
     const expected = [1, true];
     
     cleanup();
+    
     t.deepEqual(result, expected);
     t.end();
 });
@@ -79,6 +85,7 @@ test('tabs: clicking Source selects it', (t) => {
     const expected = 'true';
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -94,6 +101,7 @@ test('tabs: Source tab renders two editors: source and result', (t) => {
     const expected = 2;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -109,6 +117,7 @@ test('tabs: clicking AST shows one editor', (t) => {
     const expected = 1;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -124,6 +133,7 @@ test('tabs: clicking Cooked shows the final transform', (t) => {
     const result = editor.textContent.includes('export const report');
     
     cleanup();
+    
     t.ok(result);
     t.end();
 });
@@ -135,6 +145,7 @@ test('tabs: no alert without error, info and success', (t) => {
     const expected = 0;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -148,6 +159,7 @@ test('tabs: error renders an error alert with its text', (t) => {
     const expected = 'Error: boom';
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -161,6 +173,7 @@ test('tabs: info renders an alert with its text', (t) => {
     const expected = 'hello';
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -174,6 +187,7 @@ test('tabs: success renders an alert with its content', (t) => {
     const expected = 'saved';
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });

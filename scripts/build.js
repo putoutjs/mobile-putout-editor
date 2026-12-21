@@ -3,8 +3,11 @@
 // Do this as the first thing so that any code reading it knows the right env.
 process.env.BABEL_ENV = 'production';
 process.env.NODE_ENV = 'production';
+
 // Makes the script crash on unhandled rejections instead of silently
+
 // ignoring them. In the future, promise rejections that are not handled will
+
 // terminate the Node.js process with a non-zero exit code.
 process.on('unhandledRejection', (err) => {
     throw err;
@@ -22,10 +25,11 @@ const paths = require('../config/paths');
 
 // These sizes are pretty large. We'll warn for bundles exceeding them.
 const WARN_AFTER_BUNDLE_GZIP_SIZE = 512 * 1024;
-const WARN_AFTER_CHUNK_GZIP_SIZE = 1024 * 1024;
+const WARN_AFTER_CHUNK_GZIP_SIZE = 1024 ** 2;
 
 // Warn and crash if required files are missing
-if (!checkRequiredFiles([paths.appHtml, paths.appIndexJs])) process.exit(1);
+if (!checkRequiredFiles([paths.appHtml, paths.appIndexJs]))
+    process.exit(1);
 
 const argv = process.argv.slice(2);
 const writeStatsJson = argv.includes('--stats');
@@ -36,6 +40,7 @@ const config = configFactory('production');
 // Remove all content but keep the directory so that
 // if you're in it, you don't end up in Trash
 fs.emptyDirSync(paths.appBuild);
+
 // Merge with the public folder
 copyPublicFolder();
 
@@ -51,7 +56,12 @@ build()
         }
         
         console.log('File sizes after gzip:\n');
-        printFileSizesAfterBuild(paths.appBuild, stats, WARN_AFTER_BUNDLE_GZIP_SIZE, WARN_AFTER_CHUNK_GZIP_SIZE);
+        printFileSizesAfterBuild(
+            paths.appBuild,
+            stats,
+            WARN_AFTER_BUNDLE_GZIP_SIZE,
+            WARN_AFTER_CHUNK_GZIP_SIZE,
+        );
         console.log();
     })
     .catch((err) => {
@@ -115,6 +125,7 @@ function build() {
         });
     });
 }
+
 function checkRequiredFiles(files) {
     return files.every((file) => {
         if (fs.existsSync(file))
@@ -126,9 +137,7 @@ function checkRequiredFiles(files) {
     });
 }
 
-function getMessage(item) {
-    return String(item?.message || item);
-}
+const getMessage = (item) => String(item?.message || item);
 
 function copyPublicFolder() {
     fs.copySync(paths.appPublic, paths.appBuild, {
@@ -147,19 +156,24 @@ function printFileSizesAfterBuild(buildFolder, stats, warnAfterBundleGzipSize, w
     const assets = (stats.toJson({
         all: false,
         assets: true,
-    }).assets || [])
-        .filter((asset) => !asset.name.endsWith('.map'));
+    }).assets || []).filter((asset) => !asset.name.endsWith('.map'));
     
     const groups = {
-        'JS': [],
-        'CSS': [],
-        'media': [],
+        JS: [],
+        CSS: [],
+        media: [],
     };
     
     for (const {name} of assets) {
-        const group = /\.js$/.test(name) ? 'JS' : /\.css$/.test(name) ? 'CSS' : 'media';
+        const group = name.endsWith('.js') ? 'JS' : name.endsWith('.css') ? 'CSS' : 'media';
         const size = sizes[name] || 0;
-        const gzip = size ? getGzippedSize(fs.readFileSync(path.join(buildFolder, name))) : 0;
+        
+        const gzip = size
+            ? getGzippedSize(fs.readFileSync(path.join(
+                buildFolder,
+                name,
+            )))
+            : 0;
         
         groups[group].push({
             name,
@@ -177,7 +191,7 @@ function printFileSizesAfterBuild(buildFolder, stats, warnAfterBundleGzipSize, w
         console.log(`${group}:`);
         
         for (const row of rows.sort((a, b) => b.size - a.size)) {
-            const isBundle = group === 'JS' && /bundle\.js|main\.[a-f0-9]{8}\.js/.test(row.name);
+            const isBundle = group === 'JS' && /bundle\.js|main\.[\da-f]{8}\.js/.test(row.name);
             const warnAfter = isBundle ? warnAfterBundleGzipSize : warnAfterChunkGzipSize;
             
             console.log(`  ${formatSize(row.size)}  ${formatSize(row.gzip)} gzip  ${row.name}`);
@@ -219,6 +233,4 @@ function formatSize(size) {
     return `${size} B`;
 }
 
-function getGzippedSize(buffer) {
-    return zlib.gzipSync(buffer).length;
-}
+const getGzippedSize = (buffer) => zlib.gzipSync(buffer).length;

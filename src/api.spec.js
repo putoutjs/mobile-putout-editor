@@ -28,11 +28,15 @@ test('api: passes options to fetch', async (t) => {
         calls.push(options);
     });
     
-    await api('/gist', {method: 'POST'});
+    await api('/gist', {
+        method: 'POST',
+    });
     restore();
     
     const [result] = calls;
-    const expected = {method: 'POST'};
+    const expected = {
+        method: 'POST',
+    };
     
     t.deepEqual(result, expected);
     t.end();
@@ -43,6 +47,7 @@ test('api: API_HOST env overrides the host', async (t) => {
     
     const {default: apiWithHost} = await import('./Gist/api.js?host');
     const urls = [];
+    
     const restore = stubFetch((url) => {
         urls.push(url);
     });

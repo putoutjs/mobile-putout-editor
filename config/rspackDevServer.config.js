@@ -12,15 +12,17 @@ const redirectServedPath = (servedPath) => (req, res, next) => {
     if (servedPath === '/')
         return next();
     
-    const pathname = (req.url || '').split('?')[0];
+    const [pathname] = (req.url || '').split('?');
     
     if (pathname === servedPath || pathname === servedPath.slice(0, -1)) {
         res.statusCode = 301;
         res.setHeader('Location', servedPath);
         res.end();
-    } else {
-        next();
+        
+        return;
     }
+    
+    next();
 };
 
 // Service worker noop in dev
@@ -28,9 +30,11 @@ const noopServiceWorker = (servedPath) => (req, res, next) => {
     if (req.url === `${servedPath}service-worker.js`) {
         res.setHeader('Content-Type', 'text/javascript');
         res.end('// Noop service worker');
-    } else {
-        next();
+        
+        return;
     }
+    
+    next();
 };
 
 module.exports = () => ({
@@ -92,6 +96,7 @@ module.exports = () => ({
     setupMiddlewares: (middlewares, devServer) => {
         // Redirect to `PUBLIC_URL` or `homepage` if URL not match
         devServer.app.use(redirectServedPath(paths.publicUrlOrPath));
+        
         // Service worker noop in dev
         devServer.app.use(noopServiceWorker(paths.publicUrlOrPath));
         

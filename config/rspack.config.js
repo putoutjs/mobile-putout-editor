@@ -1,6 +1,5 @@
 'use strict';
 
-const fs = require('fs');
 const path = require('path');
 
 const rspack = require('@rspack/core');
@@ -46,6 +45,7 @@ module.exports = (webpackEnv) => {
         bail: isEnvProduction,
         devtool: isEnvProduction ? shouldUseSourceMap && 'source-map' : isEnvDevelopment && 'cheap-module-source-map',
         // These are the "entry points" to our application.
+        
         // This means they will be the "root" imports that are included in JS bundle.
         entry: paths.appIndexJs,
         output: {
@@ -54,21 +54,26 @@ module.exports = (webpackEnv) => {
             // Add /* filename */ comments to generated require()s in the output.
             pathinfo: isEnvDevelopment,
             // There will be one main bundle, and one file per asynchronous chunk.
+            
             // In development, it does not produce real files.
             filename: isEnvProduction ? 'static/js/[name].[contenthash:8].js' : isEnvDevelopment && 'static/js/bundle.js',
             // There are also additional JS chunk files if you use code splitting.
             chunkFilename: isEnvProduction ? 'static/js/[name].[contenthash:8].chunk.js' : isEnvDevelopment && 'static/js/[name].chunk.js',
             assetModuleFilename: 'static/media/[name].[hash][ext]',
             // rspack uses `publicPath` to determine where the app is being served from.
+            
             // It requires a trailing slash, or the file assets will get an incorrect path.
+            
             // We inferred the "public path" (such as / or /my-project) from homepage.
             publicPath: paths.publicUrlOrPath,
             // Point sourcemap entries to original disk location (format as URL on Windows)
-            devtoolModuleFilenameTemplate: isEnvProduction ? (info) => path
-                .relative(paths.appSrc, info.absoluteResourcePath)
-                .replace(/\\/g, '/') : isEnvDevelopment && ((info) => path
-                .resolve(info.absoluteResourcePath)
-                .replace(/\\/g, '/')),
+            devtoolModuleFilenameTemplate: isEnvProduction
+                ? (info) => path
+                    .relative(paths.appSrc, info.absoluteResourcePath)
+                    .replace(/\\/g, '/')
+                : isEnvDevelopment && ((info) => path
+                    .resolve(info.absoluteResourcePath)
+                    .replace(/\\/g, '/')),
         },
         cache: {
             type: 'persistent',
@@ -93,9 +98,13 @@ module.exports = (webpackEnv) => {
         resolve: {
             modules: ['node_modules', paths.appNodeModules].concat(modules.additionalModulePaths || []),
             // These are the reasonable defaults supported by the Node ecosystem.
+            
             // We also include JSX as a common component filename extension to support
+            
             // some tools, although we do not recommend using it, see:
+            
             // https://github.com/facebook/create-react-app/issues/290
+            
             // `web` extension prefixes have been added for better support
             alias: {
                 'react-native': 'react-native-web',
@@ -105,55 +114,53 @@ module.exports = (webpackEnv) => {
                 'process$': path.resolve(__dirname, 'shims/process.js'),
                 'module$': path.resolve(__dirname, 'shims/module.js'),
                 // Allows for better profiling with ReactDevTools
-                ...modules.webpackAliases || {},
+                ...modules.webpackAliases,
             },
         },
         module: {
             rules: [
                 // Process application JS with SWC (fast transform) + React Compiler (babel pass).
-                // Loaders run right-to-left: babel-loader runs React Compiler first,
-                // then builtin:swc-loader handles JSX/TS transform and sourcemaps.
+            // Loaders run right-to-left: babel-loader runs React Compiler first,
+            // then builtin:swc-loader handles JSX/TS transform and sourcemaps.
                 {
                     test: /\.(js|mjs|jsx|ts|tsx)$/,
                     include: paths.appSrc,
-                    use: [
-                        {
-                            loader: 'builtin:swc-loader',
-                            options: {
-                                detectSyntax: 'auto',
-                                jsc: {
-                                    transform: {
-                                        react: {
-                                            runtime: 'automatic',
-                                            development: isEnvDevelopment,
-                                            refresh: isEnvDevelopment && shouldUseReactRefresh,
-                                        },
+                    use: [{
+                        loader: 'builtin:swc-loader',
+                        options: {
+                            detectSyntax: 'auto',
+                            jsc: {
+                                transform: {
+                                    react: {
+                                        runtime: 'automatic',
+                                        development: isEnvDevelopment,
+                                        refresh: isEnvDevelopment && shouldUseReactRefresh,
                                     },
                                 },
-                                sourceMaps: isEnvProduction ? shouldUseSourceMap : isEnvDevelopment,
                             },
+                            sourceMaps: isEnvProduction ? shouldUseSourceMap : isEnvDevelopment,
                         },
-                        {
-                            // React Compiler pass — runs before SWC, emits memoized JS.
-                            loader: require.resolve('babel-loader'),
-                            options: {
-                                plugins: [
-                                    process.env.E2E_COVERAGE && ['babel-plugin-istanbul', {
-                                        cwd: paths.appPath,
-                                        include: ['src/**'],
-                                    }],
-                                    ['babel-plugin-react-compiler', {target: '19'}],
-                                    '@babel/plugin-syntax-jsx',
-                                ].filter(Boolean),
-                                // Don't let babel transform syntax — swc handles that.
-                                presets: [],
-                                babelrc: false,
-                                configFile: false,
-                            },
+                    }, {
+                    // React Compiler pass — runs before SWC, emits memoized JS.
+                        loader: require.resolve('babel-loader'),
+                        options: {
+                            plugins: [
+                                process.env.E2E_COVERAGE && ['babel-plugin-istanbul', {
+                                    cwd: paths.appPath,
+                                    include: ['src/**'],
+                                }],
+                                ['babel-plugin-react-compiler', {
+                                    target: '19',
+                                }],
+                                '@babel/plugin-syntax-jsx',
+                            ].filter(Boolean),
+                            // Don't let babel transform syntax — swc handles that.
+                            presets: [],
+                            babelrc: false,
+                            configFile: false,
                         },
-                    ],
-                },
-                // Rspack native CSS pipeline — no css-loader/style-loader/CssExtractRspackPlugin needed.
+                    }],
+                }, // Rspack native CSS pipeline — no css-loader/style-loader/CssExtractRspackPlugin needed.
                 // Plain CSS (global, ICSS composes): type 'css' handles injection in dev
                 // and extraction in production automatically via experiments.css.
                 {
@@ -164,36 +171,36 @@ module.exports = (webpackEnv) => {
                     }],
                     type: 'css',
                     sideEffects: true,
-                },
-                // CSS Modules: type 'css/module' enables local scoping.
+                }, // CSS Modules: type 'css/module' enables local scoping.
                 {
                     test: cssModuleRegex,
                     use: [{
                         loader: require.resolve('postcss-loader'),
                     }],
                     type: 'css/module',
-                },
-                // SASS — run sass-loader first, then hand off to rspack native CSS.
+                }, // SASS — run sass-loader first, then hand off to rspack native CSS.
                 {
                     test: sassRegex,
                     exclude: sassModuleRegex,
                     use: [{
                         loader: require.resolve('sass-loader'),
-                        options: {sourceMap: true},
+                        options: {
+                            sourceMap: true,
+                        },
                     }],
                     type: 'css',
                     sideEffects: true,
-                },
-                // SASS Modules
+                }, // SASS Modules
                 {
                     test: sassModuleRegex,
                     use: [{
                         loader: require.resolve('sass-loader'),
-                        options: {sourceMap: true},
+                        options: {
+                            sourceMap: true,
+                        },
                     }],
                     type: 'css/module',
-                },
-                // "url" loader works like "file" loader except that it embeds assets
+                }, // "url" loader works like "file" loader except that it embeds assets
                 // smaller than specified limit in bytes as data URLs to avoid requests.
                 // A missing `test` is equivalent to a match.
                 {
@@ -205,17 +212,20 @@ module.exports = (webpackEnv) => {
                             maxSize: imageInlineSizeLimit,
                         },
                     },
-                },
-                {
-                    test: [/.bmp$/, /.gif$/, /.jpe?g$/, /.png$/],
+                }, {
+                    test: [
+                        /.bmp$/,
+                        /.gif$/,
+                        /.jpe?g$/,
+                        /.png$/,
+                    ],
                     type: 'asset',
                     parser: {
                         dataUrlCondition: {
                             maxSize: imageInlineSizeLimit,
                         },
                     },
-                },
-{
+                }, {
                     test: /\.svg$/,
                     use: [{
                         loader: require.resolve('@svgr/webpack'),
@@ -238,13 +248,17 @@ module.exports = (webpackEnv) => {
                     issuer: {
                         and: [/.\.(ts|tsx|js|jsx|md|mdx)$/],
                     },
-                },
-                {
-                    // Exclude `js` files so the native CSS pipeline can handle CSS properly.
-                    exclude: [/^$/, /\.(js|mjs|jsx|ts|tsx)$/, /\.html$/, /\.json$/, /\.css$/],
+                }, {
+                // Exclude `js` files so the native CSS pipeline can handle CSS properly.
+                    exclude: [
+                        /^$/,
+                        /\.(js|mjs|jsx|ts|tsx)$/,
+                        /\.html$/,
+                        /\.json$/,
+                        /\.css$/,
+                    ],
                     type: 'asset/resource',
-                },
-            ],
+                }],
         },
         plugins: [
             new rspack.NormalModuleReplacementPlugin(/get-rule\.cjs$/, path.resolve(__dirname, 'shims/get-rule.js')),
@@ -255,7 +269,11 @@ module.exports = (webpackEnv) => {
                 inject: true,
                 template: paths.appHtml,
                 minify: isEnvProduction,
-                templateParameters: Object.fromEntries(Object.entries(env.raw).filter(([, value]) => typeof value === 'string')),
+                templateParameters: Object.fromEntries(
+                    Object
+                        .entries(env.raw)
+                        .filter(([, value]) => typeof value === 'string'),
+                ),
             }),
             new rspack.DefinePlugin(env.stringified),
             isEnvDevelopment && shouldUseReactRefresh && new ReactRefreshRspackPlugin(),
@@ -265,6 +283,7 @@ module.exports = (webpackEnv) => {
             }),
         ].filter(Boolean),
         // `simpleImport` in @putout/bundle imports a plugin by a variable name;
+        
         // the app bundles every plugin with static `import()`, so the warning is noise.
         ignoreWarnings: [{
             module: /(@putout[\\/]bundle|simple-import\.js)/,

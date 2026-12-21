@@ -15,13 +15,12 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+/.nyc_output
 
 /node_modules
 /coverage
 /build
 coverage
-/coverage
 /coverage-e2e
-/.nyc_output
 /test-results
 /playwright-report

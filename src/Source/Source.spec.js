@@ -14,18 +14,20 @@ const edit = async ({isVim = false} = {}) => {
         code: [],
     };
     
-    const {container} = render(<Source
-        isVim={isVim}
-        source="const a = 1;"
-        transform={DefaultTransform}
-        setSource={(value) => calls.source.push(value)}
-        setCode={(value) => calls.code.push(value)}
-        setInfo={noop}
-        setTransform={noop}
-        setError={noop}
-        setFinalTransform={noop}
-        setResultReady={noop}
-    />);
+    const {container} = render(
+        <Source
+            isVim={isVim}
+            source="const a = 1;"
+            transform={DefaultTransform}
+            setSource={(value) => calls.source.push(value)}
+            setCode={(value) => calls.code.push(value)}
+            setInfo={noop}
+            setTransform={noop}
+            setError={noop}
+            setFinalTransform={noop}
+            setResultReady={noop}
+        />,
+    );
     
     const view = EditorView.findFromDOM(container.querySelector('.cm-editor'));
     

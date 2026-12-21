@@ -6,7 +6,11 @@ import {
 } from './putout-loader.js';
 
 test('putout-loader: loadBundle: parse, traverse and putout are functions', async (t) => {
-    const {parse, traverse, putout} = await loadBundle();
+    const {
+        parse,
+        traverse,
+        putout,
+    } = await loadBundle();
     
     const result = [
         typeof parse,

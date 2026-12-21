@@ -1,5 +1,9 @@
-import {test} from 'supertape';
-import {render, cleanup, fireEvent} from '@testing-library/react';
+import {test, stub} from 'supertape';
+import {
+    render,
+    cleanup,
+    fireEvent,
+} from '@testing-library/react';
 import {tryToCatch} from 'try-to-catch';
 import {
     owns,
@@ -11,7 +15,14 @@ import {
 } from './gist.js';
 import {stubFetch} from '../../test/fetch.js';
 
-const makeGist = ({v = 2, toolID = 'putout', transform = true, id = 'abc', version = 'rev1'} = {}) => {
+const makeGist = (overrides = {}) => {
+    const {
+        v = 2,
+        toolID = 'putout',
+        transform = true,
+        id = 'abc',
+        version = 'rev1',
+    } = overrides;
     const files = {
         'astexplorer.json': {
             content: JSON.stringify({
@@ -41,11 +52,17 @@ const makeGist = ({v = 2, toolID = 'putout', transform = true, id = 'abc', versi
     };
 };
 
-const respond = (body, {ok = true, status = 200} = {}) => Promise.resolve({
-    ok,
-    status,
-    json: async () => body,
-});
+const respond = (body, overrides = {}) => {
+    const {
+        ok = true,
+        status = 200,
+    } = overrides;
+    return Promise.resolve({
+        ok,
+        status,
+        json: stub().resolves(body),
+    });
+};
 
 const withHash = (hash, fn) => async () => {
     const original = globalThis.location.hash;
@@ -78,25 +95,22 @@ const record = (handler) => {
 
 test('gist: matchesURL: hash with a gist id', async (t) => {
     const result = await withHash('#/gist/abc/rev1', () => matchesURL())();
-    const expected = true;
     
-    t.equal(result, expected);
+    t.ok(result);
     t.end();
 });
 
 test('gist: matchesURL: hash without a gist id', async (t) => {
     const result = await withHash('#/other', () => matchesURL())();
-    const expected = false;
     
-    t.equal(result, expected);
+    t.notOk(result);
     t.end();
 });
 
 test('gist: fetchFromURL: no match resolves null', async (t) => {
     const result = await withHash('#/other', () => fetchFromURL())();
-    const expected = null;
     
-    t.equal(result, expected);
+    t.notOk(result);
     t.end();
 });
 
@@ -133,7 +147,7 @@ test('gist: fetchFromURL: 404 has a message with the snippet id', async (t) => {
         status: 404,
     }));
     
-    const [error] = await tryToCatch(withHash('#/gist/abc', () => fetchFromURL()));
+    const [error] = await tryToCatch(withHash, '#/gist/abc', () => fetchFromURL());
     
     restore();
     
@@ -150,7 +164,7 @@ test('gist: fetchFromURL: other status is an unknown error', async (t) => {
         status: 500,
     }));
     
-    const [error] = await tryToCatch(withHash('#/gist/abc', () => fetchFromURL()));
+    const [error] = await tryToCatch(withHash, '#/gist/abc', () => fetchFromURL());
     
     restore();
     
@@ -164,7 +178,9 @@ test('gist: fetchFromURL: other status is an unknown error', async (t) => {
 test('gist: create: POSTs the data as JSON', async (t) => {
     const {calls, restore} = record(() => respond(makeGist()));
     
-    await create({a: 1});
+    await create({
+        a: 1,
+    });
     restore();
     
     const [{options}] = calls;
@@ -217,9 +233,8 @@ test('gist: create: failure message', async (t) => {
 
 test('gist: owns: a plain object is not a revision', (t) => {
     const result = owns({});
-    const expected = false;
     
-    t.equal(result, expected);
+    t.notOk(result);
     t.end();
 });
 
@@ -236,6 +251,7 @@ test('gist: update: PATCHes the snippet without clearing the transform when the 
     });
     
     const revision = await create({});
+    
     const data = {
         toolID: '',
     };
@@ -255,7 +271,7 @@ test('gist: update: PATCHes the snippet without clearing the transform when the 
 });
 
 test('gist: update: removes the transform when the latest revision has a tool and the update has none', async (t) => {
-    const {calls, restore} = record((url, options) => {
+    const {calls, restore} = record(() => {
         return respond(makeGist());
     });
     
@@ -358,7 +374,10 @@ test('gist: fork: POSTs to the snippet and revision', async (t) => {
     await fork(revision, {});
     restore();
     
-    const [{url, options}] = calls;
+    const [{
+        url,
+        options,
+    }] = calls;
     
     const result = [
         url,
@@ -539,7 +558,11 @@ test('gist: Revision: getShareInfo: three links', async (t) => {
     const revision = await createRevision(makeGist());
     const {container} = render(revision.getShareInfo());
     
-    const result = [...container.querySelectorAll('input')].map((input) => input.value);
+    const result = [];
+    
+    for (const input of container.querySelectorAll('input')) {
+        result.push(input.value);
+    }
     
     cleanup();
     
@@ -559,13 +582,13 @@ test('gist: Revision: getShareInfo: focus selects the text of every input', asyn
     const inputs = [...container.querySelectorAll('input')];
     const selected = [];
     
-    inputs.forEach((input, i) => {
+    for (const [i, input] of inputs.entries()) {
         input.select = () => {
             selected.push(i);
         };
         
         fireEvent.focus(input);
-    });
+    }
     
     cleanup();
     

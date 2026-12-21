@@ -1,4 +1,4 @@
-import {test} from 'supertape';
+import {test, stub} from 'supertape';
 import {render, cleanup} from '@testing-library/react';
 import {tryToCatch} from 'try-to-catch';
 import {createSave} from './Save.js';
@@ -20,12 +20,13 @@ const gist = {
 
 const respond = ({ok = true} = {}) => Promise.resolve({
     ok,
-    json: async () => gist,
+    json: stub().resolves(gist),
 });
 
 const save = async ({ok = true} = {}) => {
     const events = [];
     const successes = [];
+    const push = successes.push.bind(successes);
     const requests = [];
     
     const restore = stubFetch((url, options) => {
@@ -44,12 +45,12 @@ const save = async ({ok = true} = {}) => {
         close: () => events.push('close'),
         source: 'const a = 1;',
         transform: 'export const report = () => "x";',
-        setSuccess: (a) => successes.push(a),
+        setSuccess: push,
     });
     
     const hashBefore = globalThis.location.hash;
     const [error] = await tryToCatch(run);
-    const hash = globalThis.location.hash;
+    const {hash} = globalThis.location;
     
     globalThis.location.hash = hashBefore;
     restore();
@@ -67,7 +68,10 @@ test('save: closes the menu before the request', async (t) => {
     const {events} = await save();
     
     const result = events;
-    const expected = ['close', 'fetch'];
+    const expected = [
+        'close',
+        'fetch',
+    ];
     
     t.deepEqual(result, expected);
     t.end();
@@ -76,7 +80,12 @@ test('save: closes the menu before the request', async (t) => {
 test('save: POSTs the source and the transform', async (t) => {
     const {requests} = await save();
     const [{options}] = requests;
-    const {code, transform, filename} = JSON.parse(options.body);
+    
+    const {
+        code,
+        transform,
+        filename,
+    } = JSON.parse(options.body);
     
     const result = {
         code,
@@ -97,7 +106,12 @@ test('save: POSTs the source and the transform', async (t) => {
 test('save: POSTs the default settings', async (t) => {
     const {requests} = await save();
     const [{options}] = requests;
-    const {v, parserID, toolID} = JSON.parse(options.body);
+    
+    const {
+        v,
+        parserID,
+        toolID,
+    } = JSON.parse(options.body);
     
     const result = {
         v,
@@ -130,10 +144,14 @@ test('save: setSuccess gets a link to the editor', async (t) => {
     const [element] = successes;
     const {container} = render(element);
     
-    const result = container.querySelector('a').getAttribute('href');
+    const result = container
+        .querySelector('a')
+        .getAttribute('href');
+    
     const expected = 'https://putout.cloudcmd.io/#/gist/abc/rev1';
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });

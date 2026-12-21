@@ -17,5 +17,7 @@ export const createSave = wraptile(async ({close, source, transform, setSuccess}
     
     globalThis.location.hash = revision.getPath();
     
-    setSuccess(<span>☝️Continue in 🐊<a href={link}>Putout Editor</a></span>);
+    setSuccess(
+        <span>☝️Continue in 🐊<a href={link}>Putout Editor</a></span>,
+    );
 });

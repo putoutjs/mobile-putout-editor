@@ -1,5 +1,9 @@
-import {test} from 'supertape';
-import {render, cleanup, waitFor} from '@testing-library/react';
+import {test, stub} from 'supertape';
+import {
+    render,
+    cleanup,
+    waitFor,
+} from '@testing-library/react';
 import {stubFetch} from '../test/fetch.js';
 
 // App runs `run` once per module instance: a query ending with .js gives a fresh one
@@ -46,7 +50,11 @@ const keydown = (key) => globalThis.dispatchEvent(new KeyboardEvent('keydown', {
 const trackKeydownListeners = () => {
     const added = [];
     const removed = [];
-    const {addEventListener, removeEventListener} = globalThis;
+    
+    const {
+        addEventListener,
+        removeEventListener,
+    } = globalThis;
     
     globalThis.addEventListener = function(type, handler, ...args) {
         if (type === 'keydown')
@@ -75,9 +83,12 @@ const trackKeydownListeners = () => {
 test('app: no hash: does not fetch a gist', async (t) => {
     const App = await importApp('no-hash');
     const urls = [];
-    const restore = stubFetch((url) => urls.push(url));
+    const push = urls.push.bind(urls);
+    const restore = stubFetch(push);
     
-    render(<App/>);
+    render(
+        <App/>,
+    );
     
     restore();
     cleanup();
@@ -91,23 +102,32 @@ test('app: no hash: does not fetch a gist', async (t) => {
 
 test('app: no hash: no progress bar', async (t) => {
     const App = await importApp('no-hash-bar');
-    const {queryAllByRole} = render(<App/>);
+    const {queryAllByRole} = render(
+        <App/>,
+    );
     
     const result = queryAllByRole('progressbar').length;
     const expected = 0;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
 
 test('app: no hash: the Transform editor shows the default transform', async (t) => {
     const App = await importApp('no-hash-editor');
-    const {container} = render(<App/>);
+    const {container} = render(
+        <App/>,
+    );
     
-    const result = container.querySelector('.cm-content').textContent.includes('export const report');
+    const result = container
+        .querySelector('.cm-content')
+        .textContent
+        .includes('export const report');
     
     cleanup();
+    
     t.ok(result);
     t.end();
 });
@@ -123,13 +143,15 @@ test('app: hash: progress bar is visible until the gist is ready', async (t) => 
     const results = [];
     
     await withHash('#/gist/abc', async () => {
-        const {queryAllByRole} = render(<App/>);
+        const {queryAllByRole} = render(
+            <App/>,
+        );
         
         results.push(queryAllByRole('progressbar').length);
         
         resolve({
             ok: true,
-            json: async () => gist,
+            json: stub().resolves(gist),
         });
         
         await waitFor(() => {
@@ -151,15 +173,19 @@ test('app: hash: progress bar is visible until the gist is ready', async (t) => 
 
 test('app: hash: the gist fills the Transform editor', async (t) => {
     const App = await importApp('hash-content');
-    const restore = stubFetch(() => Promise.resolve({
-        ok: true,
-        json: async () => gist,
-    }));
+    const restore = stubFetch(
+        stub().resolves({
+            ok: true,
+            json: stub().resolves(gist),
+        }),
+    );
     
     let result;
     
     await withHash('#/gist/abc', async () => {
-        const {container} = render(<App/>);
+        const {container} = render(
+            <App/>,
+        );
         
         await waitFor(() => {
             if (!container.querySelector('.cm-content').textContent.includes('from gist'))
@@ -179,7 +205,6 @@ test('app: hash: the gist fills the Transform editor', async (t) => {
 });
 
 test('app: hash: requests the latest revision of the gist', async (t) => {
-    const App = await importApp('hash-url');
     const urls = [];
     
     const restore = stubFetch((url) => {
@@ -187,13 +212,11 @@ test('app: hash: requests the latest revision of the gist', async (t) => {
         
         return Promise.resolve({
             ok: true,
-            json: async () => gist,
+            json: stub().resolves(gist),
         });
     });
     
     await withHash('#/gist/abc', async () => {
-        const {container} = render(<App/>);
-        
         await waitFor(() => {
             if (!urls.length)
                 throw Error('not requested yet');
@@ -214,7 +237,9 @@ test('app: the first Escape removes its keydown listener', async (t) => {
     const App = await importApp('escape-remove');
     const tracker = trackKeydownListeners();
     
-    render(<App/>);
+    render(
+        <App/>,
+    );
     
     keydown('Escape');
     
@@ -233,7 +258,9 @@ test('app: the second Escape does not remove the listener again', async (t) => {
     const App = await importApp('escape-twice');
     const tracker = trackKeydownListeners();
     
-    render(<App/>);
+    render(
+        <App/>,
+    );
     
     keydown('Escape');
     keydown('Escape');
@@ -253,7 +280,9 @@ test('app: another key keeps the listener', async (t) => {
     const App = await importApp('other-key');
     const tracker = trackKeydownListeners();
     
-    render(<App/>);
+    render(
+        <App/>,
+    );
     
     keydown('a');
     
@@ -270,7 +299,10 @@ test('app: another key keeps the listener', async (t) => {
 
 test('app: Escape switches the editor to vim', async (t) => {
     const App = await importApp('escape-vim');
-    const {container} = render(<App/>);
+    const {container} = render(
+        <App/>,
+    );
+    
     const before = container.querySelector('.cm-editor').classList.length;
     
     keydown('Escape');

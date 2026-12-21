@@ -192,11 +192,9 @@ class Revision {
 }
 
 function getSource(config, gist) {
-    switch(config.v) {
-    case 1:
+    if (config.v === 1)
         return gist.files['code.js'].content;
     
-    case 2:
+    if (config.v === 2)
         return gist.files[`source.js`].content;
-    }
 }

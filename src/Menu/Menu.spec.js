@@ -1,5 +1,10 @@
-import {test} from 'supertape';
-import {render, cleanup, fireEvent, waitFor} from '@testing-library/react';
+import {test, stub} from 'supertape';
+import {
+    render,
+    cleanup,
+    fireEvent,
+    waitFor,
+} from '@testing-library/react';
 import MainMenu from './Menu.js';
 import DefaultSource from '../Source/DefaultSource.js';
 import DefaultTransform from '../Transform/DefaultTransform.js';
@@ -28,13 +33,15 @@ const mount = () => {
         success: [],
     };
     
-    const view = render(<MainMenu
-        source="const a = 1;"
-        transform="export const report = () => 'x';"
-        setSource={(a) => calls.source.push(a)}
-        setTransform={(a) => calls.transform.push(a)}
-        setSuccess={(a) => calls.success.push(a)}
-    />);
+    const view = render(
+        <MainMenu
+            source="const a = 1;"
+            transform="export const report = () => 'x';"
+            setSource={(a) => calls.source.push(a)}
+            setTransform={(a) => calls.transform.push(a)}
+            setSuccess={(a) => calls.success.push(a)}
+        />,
+    );
     
     return {
         ...view,
@@ -60,6 +67,7 @@ test('menu: closed by default', (t) => {
     const expected = 0;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -69,7 +77,9 @@ test('menu: opens on button click with three items', (t) => {
     
     open(view);
     
-    const result = view.getAllByRole('menuitem').map((item) => item.textContent);
+    const result = view
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent);
     const expected = [
         'New',
         'New Filesystem',
@@ -77,6 +87,7 @@ test('menu: opens on button click with three items', (t) => {
     ];
     
     cleanup();
+    
     t.deepEqual(result, expected);
     t.end();
 });
@@ -85,9 +96,10 @@ test('menu: shows the version from REACT_APP_VERSION', (t) => {
     const {container} = mount();
     
     const result = container.querySelector('small').textContent;
-    const expected = `v${process.env.REACT_APP_VERSION ?? ''}`;
+    const expected = `v${process.env.REACT_APP_VERSION || ''}`;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -111,6 +123,7 @@ test('menu: New sets the default transform and source', (t) => {
     };
     
     cleanup();
+    
     t.deepEqual(result, expected);
     t.end();
 });
@@ -129,6 +142,7 @@ test('menu: New closes the menu', async (t) => {
     const expected = 0;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -152,15 +166,18 @@ test('menu: New Filesystem sets the filesystem transform and source', (t) => {
     };
     
     cleanup();
+    
     t.deepEqual(result, expected);
     t.end();
 });
 
 test('menu: Save posts the gist and calls setSuccess', async (t) => {
-    const restore = stubFetch(() => Promise.resolve({
-        ok: true,
-        json: async () => gist,
-    }));
+    const restore = stubFetch(
+        stub().resolves({
+            ok: true,
+            json: stub().resolves(gist),
+        }),
+    );
     
     const hashBefore = globalThis.location.hash;
     const view = mount();
@@ -181,6 +198,7 @@ test('menu: Save posts the gist and calls setSuccess', async (t) => {
     globalThis.location.hash = hashBefore;
     restore();
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -197,6 +215,7 @@ test('menu: closes on backdrop click', async (t) => {
     const expected = 0;
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });

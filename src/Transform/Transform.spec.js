@@ -1,6 +1,10 @@
 import {setTimeout} from 'node:timers/promises';
 import {test} from 'supertape';
-import {render, cleanup, waitFor} from '@testing-library/react';
+import {
+    render,
+    cleanup,
+    waitFor,
+} from '@testing-library/react';
 import {EditorView} from '@codemirror/view';
 import {Transform} from './Transform.js';
 import DefaultTransform from './DefaultTransform.js';
@@ -8,26 +12,32 @@ import {withAsyncSelectionChange} from '../../test/dom.js';
 
 const noop = () => {};
 
-const mount = ({gistReady = true, isVim = false} = {}) => {
+const mount = (overrides = {}) => {
+    const {
+        gistReady = true,
+        isVim = false,
+    } = overrides;
     const calls = {
         transform: [],
         code: [],
         ready: [],
     };
     
-    const view = render(<Transform
-        isVim={isVim}
-        gistReady={gistReady}
-        source="a ? b : c;"
-        transform={DefaultTransform}
-        setSource={noop}
-        setInfo={noop}
-        setError={noop}
-        setFinalTransform={noop}
-        setCode={(a) => calls.code.push(a)}
-        setTransform={(a) => calls.transform.push(a)}
-        setResultReady={(a) => calls.ready.push(a)}
-    />);
+    const view = render(
+        <Transform
+            isVim={isVim}
+            gistReady={gistReady}
+            source="a ? b : c;"
+            transform={DefaultTransform}
+            setSource={noop}
+            setInfo={noop}
+            setError={noop}
+            setFinalTransform={noop}
+            setCode={(a) => calls.code.push(a)}
+            setTransform={(a) => calls.transform.push(a)}
+            setResultReady={(a) => calls.ready.push(a)}
+        />,
+    );
     
     return {
         ...view,
@@ -49,6 +59,7 @@ test('transform: gistReady false: the editor is empty', (t) => {
     const expected = '';
     
     cleanup();
+    
     t.equal(result, expected);
     t.end();
 });
@@ -71,9 +82,13 @@ test('transform: gistReady false: does not run the transform', async (t) => {
 test('transform: gistReady true: the editor shows the transform', (t) => {
     const {container} = mount();
     
-    const result = container.querySelector('.cm-content').textContent.includes('export const report');
+    const result = container
+        .querySelector('.cm-content')
+        .textContent
+        .includes('export const report');
     
     cleanup();
+    
     t.ok(result);
     t.end();
 });
@@ -135,9 +150,13 @@ test('transform: isVim keeps the transform text', (t) => {
         isVim: true,
     });
     
-    const result = container.querySelector('.cm-content').textContent.includes('export const report');
+    const result = container
+        .querySelector('.cm-content')
+        .textContent
+        .includes('export const report');
     
     cleanup();
+    
     t.ok(result);
     t.end();
 });

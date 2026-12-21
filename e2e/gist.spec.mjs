@@ -25,31 +25,50 @@ const gist = {
     },
 };
 
-const mockGist = (page, {status = 200, body = gist, hold} = {}) => page.route('https://putout.cloudcmd.io/api/v1/gist/**', async (route) => {
-    if (hold)
-        await hold;
-    
-    await route.fulfill({
-        status,
-        contentType: 'application/json',
-        headers: cors,
-        body: JSON.stringify(body),
+const mockGist = (page, overrides = {}) => {
+    const {
+        status = 200,
+        body = gist,
+        hold,
+    } = overrides;
+    return page.route('https://putout.cloudcmd.io/api/v1/gist/**', async (route) => {
+        if (hold)
+            await hold;
+        
+        await route.fulfill({
+            status,
+            contentType: 'application/json',
+            headers: cors,
+            body: JSON.stringify(body),
+        });
     });
-});
+};
 
 test('gist: opening a gist fills the Transform editor', async ({page}) => {
     await mockGist(page);
     await page.goto('/#/gist/abc/rev1');
     
-    await expect(page.locator('.cm-content').first()).toContainText('from gist');
+    await expect(
+        page
+            .locator('.cm-content')
+            .first(),
+    ).toContainText('from gist');
 });
 
 test('gist: opening a gist fills the Source editor', async ({page}) => {
     await mockGist(page);
     await page.goto('/#/gist/abc/rev1');
-    await page.getByRole('tab', {name: 'Source'}).click();
+    await page
+        .getByRole('tab', {
+            name: 'Source',
+        })
+        .click();
     
-    await expect(page.locator('.cm-content').first()).toContainText('fromGist');
+    await expect(
+        page
+            .locator('.cm-content')
+            .first(),
+    ).toContainText('fromGist');
 });
 
 test('gist: the progress bar is visible until the gist answers', async ({page}) => {
@@ -80,9 +99,15 @@ for (const status of [404, 500]) {
         });
         
         await page.goto('/#/gist/abc/rev1');
-        await expect.poll(() => errors.length).toBeGreaterThan(0);
+        await expect
+            .poll(() => errors.length)
+            .toBeGreaterThan(0);
         
-        await expect(page.locator('.cm-content').first()).toHaveText('');
+        await expect(
+            page
+                .locator('.cm-content')
+                .first(),
+        ).toHaveText('');
     });
 }
 
@@ -100,8 +125,16 @@ test('gist: an invalid source shows the AST alert and an empty AST panel', async
     });
     
     await page.goto('/#/gist/abc/rev1');
-    await page.getByRole('tab', {name: 'AST'}).click();
+    await page
+        .getByRole('tab', {
+            name: 'AST',
+        })
+        .click();
     
-    await expect(page.getByRole('alert').first()).toBeVisible();
+    await expect(
+        page
+            .getByRole('alert')
+            .first(),
+    ).toBeVisible();
     await expect(page.locator('.cm-content')).toHaveText('');
 });

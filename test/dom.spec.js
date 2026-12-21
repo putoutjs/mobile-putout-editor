@@ -34,7 +34,7 @@ test('dom: withAsyncSelectionChange: defers selectionchange, passes other events
     const original = document.dispatchEvent;
     const seen = [];
     
-    document.dispatchEvent = function(event) {
+    document.dispatchEvent = (event) => {
         seen.push(event.type);
         return true;
     };
@@ -44,9 +44,10 @@ test('dom: withAsyncSelectionChange: defers selectionchange, passes other events
         document.dispatchEvent(new Event('selectionchange'));
     });
     
-    const sync = [...seen];
     document.dispatchEvent = original;
+    const result = [...seen];
+    const expected = ['click'];
     
-    t.deepEqual(sync, ['click']);
+    t.deepEqual(result, expected);
     t.end();
 });

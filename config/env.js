@@ -30,9 +30,11 @@ const dotenvFiles = [
 // https://github.com/motdotla/dotenv-expand
 for (const dotenvFile of dotenvFiles) {
     if (fs.existsSync(dotenvFile))
-        require('dotenv-expand').expand(require('dotenv').config({
-            path: dotenvFile,
-        }));
+        require('dotenv-expand').expand(
+            require('dotenv').config({
+                path: dotenvFile,
+            }),
+        );
 }
 
 // We support resolving modules according to `NODE_PATH`.
@@ -53,6 +55,7 @@ process.env.NODE_PATH = (process.env.NODE_PATH || '')
     .join(path.delimiter);
 
 // Grab NODE_ENV and REACT_APP_* environment variables and prepare them to be
+
 // injected into the application via DefinePlugin in webpack configuration.
 const REACT_APP = /^REACT_APP_/i;
 

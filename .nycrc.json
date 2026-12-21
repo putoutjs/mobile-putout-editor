@@ -4,6 +4,7 @@
     "include": ["src/**"],
     "exclude": [
         "**/*.spec.*",
+        "**/*.config.*",
         "src/Gist/parse.js"
     ],
     "checkCoverage": true,

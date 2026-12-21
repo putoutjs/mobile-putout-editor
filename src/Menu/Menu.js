@@ -15,6 +15,7 @@ const version = process.env.REACT_APP_VERSION;
 export default function MainMenu({source, transform, setTransform, setSource, setSuccess}) {
     const [anchorEl, setAnchorEl] = React.useState();
     const open = Boolean(anchorEl);
+    
     const handleClick = (event) => {
         setAnchorEl(event.currentTarget);
     };

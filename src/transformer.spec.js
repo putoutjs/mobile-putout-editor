@@ -7,6 +7,8 @@ import {
 } from './transformer.js';
 import {loadBundle} from './putout-loader.js';
 
+const isError = (a) => a instanceof Error;
+
 const transformCode = `export const report = () => 'x';
 export const replace = () => ({'__a ? __b : __c': 'if (__a) __b; else __c;'});`;
 
@@ -62,9 +64,8 @@ test('transformer: parseSource: strips positions', async (t) => {
     const source = await parseSource('const a = 1;');
     
     const result = /"(start|end|loc)"/.test(source);
-    const expected = false;
     
-    t.equal(result, expected);
+    t.notOk(result);
     t.end();
 });
 
@@ -72,9 +73,8 @@ test('transformer: parseSource: strips leadingComments, directives and interpret
     const source = await parseSource('#!/usr/bin/env node\n"use strict";\n// hi\nconst a = 1;');
     
     const result = /"(leadingComments|directives|interpreter)"/.test(source);
-    const expected = false;
     
-    t.equal(result, expected);
+    t.notOk(result);
     t.end();
 });
 
@@ -97,7 +97,10 @@ test('transformer: createTransform: returns the exports of the transform', async
     });
     
     const result = Object.keys(exports);
-    const expected = ['report', 'replace'];
+    const expected = [
+        'report',
+        'replace',
+    ];
     
     t.deepEqual(result, expected);
     t.end();
@@ -251,7 +254,13 @@ test('transformer: createTransform: a throwing transform rejects', async (t) => 
     t.end();
 });
 
-const run = async ({type = 'transform', value = transformCode, source = 'a ? b : c;', withReady = true} = {}) => {
+const run = async (overrides = {}) => {
+    const {
+        type = 'transform',
+        value = transformCode,
+        source = 'a ? b : c;',
+        withReady = true,
+    } = overrides;
     const {calls, options} = spies();
     
     if (!withReady)
@@ -330,7 +339,11 @@ test('transformer: createTransformRunner: source: no setTransform', async (t) =>
 });
 
 test('transformer: createTransformRunner: unknown type sets code only', async (t) => {
-    const {code, source, transform} = await run({
+    const {
+        code,
+        source,
+        transform,
+    } = await run({
         type: 'other',
     });
     
@@ -377,7 +390,7 @@ test('transformer: createTransformRunner: a transform flatlint cannot fix: setEr
     
     const [result] = error;
     
-    t.ok(result instanceof Error);
+    t.ok(isError(result));
     t.end();
 });
 
@@ -400,7 +413,7 @@ test('transformer: createTransformRunner: putout error: setError with the error'
     
     const [result] = error.filter(Boolean);
     
-    t.ok(result instanceof Error);
+    t.ok(isError(result));
     t.end();
 });
 
@@ -420,8 +433,7 @@ test('transformer: createTransformRunner: success clears the error', async (t) =
     const {error} = await run();
     
     const result = error.at(-1);
-    const expected = null;
     
-    t.equal(result, expected);
+    t.notOk(result);
     t.end();
 });
