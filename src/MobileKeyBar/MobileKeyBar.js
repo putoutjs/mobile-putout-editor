@@ -6,7 +6,7 @@ import {
     StateEffect,
 } from '@codemirror/state';
 import {EditorView} from '@codemirror/view';
-import {useKeyboardOffset} from './useKeyboardOffset.js';
+import {useVisibleBottom} from './useVisibleBottom.js';
 
 const KEYS = [
     ['esc', 'Escape', 'esc'],
@@ -25,6 +25,13 @@ const NONE = {
 };
 
 const keepFocus = (event) => event.preventDefault();
+
+const toStyle = (visibleBottom) => visibleBottom === null ? {
+    bottom: 0,
+} : {
+    top: visibleBottom,
+    transform: 'translateY(-100%)',
+};
 
 const sendKey = (view, key, modifiers) => view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', {
     key,
@@ -47,7 +54,7 @@ const findEditor = (target) => {
 function Bar() {
     const [view, setView] = useState(null);
     const [armed, setArmed] = useState(NONE);
-    const bottom = useKeyboardOffset();
+    const visibleBottom = useVisibleBottom();
     const isArmed = armed.ctrlKey || armed.altKey;
     
     const send = (key) => {
@@ -136,9 +143,7 @@ function Bar() {
             className="mobile-key-bar"
             role="toolbar"
             aria-label="Editor keys"
-            style={{
-                bottom,
-            }}
+            style={toStyle(visibleBottom)}
             onPointerDown={keepFocus}
             onMouseDown={keepFocus}
         >

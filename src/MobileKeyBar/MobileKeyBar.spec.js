@@ -270,14 +270,13 @@ test('MobileKeyBar: without modifier text is typed as is', async (t) => {
     t.end();
 });
 
-test('MobileKeyBar: stays above the iOS keyboard', async (t) => {
+test('MobileKeyBar: stays above the iOS keyboard, when innerHeight shrinks with it', async (t) => {
     const viewport = Object.assign(new EventTarget(), {
         height: 500,
         offsetTop: 0,
     });
-    
     const restoreViewport = stub('visualViewport', viewport);
-    const restoreHeight = stub('innerHeight', 800);
+    const restoreHeight = stub('innerHeight', 500);
     const {view, unmount} = mount();
     
     await focus(view);
@@ -285,13 +284,13 @@ test('MobileKeyBar: stays above the iOS keyboard', async (t) => {
         viewport.offsetTop = 20;
         viewport.dispatchEvent(new Event('scroll'));
     });
-    const result = screen.getByRole('toolbar').style.bottom;
+    const result = screen.getByRole('toolbar').style.top;
     
     unmount();
     restoreViewport();
     restoreHeight();
     
-    t.equal(result, '280px');
+    t.equal(result, '520px', 'bottom edge of the visible area');
     t.end();
 });
 

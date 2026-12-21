@@ -1,11 +1,11 @@
 import {useState, useEffect} from 'react';
 
 /**
- * Android resizes the page for the keyboard (`interactive-widget=resizes-content`),
- * so the offset stays 0. iOS Safari covers the page: only `visualViewport` knows.
+ * The bottom edge of the area that is not covered by the keyboard.
+ * `innerHeight` can't be used: on iOS it may shrink together with the keyboard.
  */
-export function useKeyboardOffset() {
-    const [offset, setOffset] = useState(0);
+export function useVisibleBottom() {
+    const [bottom, setBottom] = useState(null);
     
     useEffect(() => {
         const {visualViewport} = globalThis;
@@ -13,11 +13,7 @@ export function useKeyboardOffset() {
         if (!visualViewport)
             return;
         
-        const update = () => {
-            const {height, offsetTop} = visualViewport;
-            
-            setOffset(Math.max(0, globalThis.innerHeight - height - offsetTop));
-        };
+        const update = () => setBottom(visualViewport.offsetTop + visualViewport.height);
         
         update();
         visualViewport.addEventListener('resize', update);
@@ -29,5 +25,5 @@ export function useKeyboardOffset() {
         };
     }, []);
     
-    return offset;
+    return bottom;
 }
