@@ -9,6 +9,7 @@ import Box from '@mui/material/Box';
 import once from 'once';
 import Tabs from './Tabs.js';
 import MainMenu from './Menu/Menu.js';
+import {MobileKeyBar} from './MobileKeyBar/MobileKeyBar.js';
 import DefaultSource from './Source/DefaultSource.js';
 import DefaultTransform from './Transform/DefaultTransform.js';
 import {fetchFromURL} from './Gist/gist.js';
@@ -92,6 +93,7 @@ function App() {
                 gistReady={gistReady}
                 isVim={isVim}
             />
+            <MobileKeyBar/>
         </div>
     );
 }

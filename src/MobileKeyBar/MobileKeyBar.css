@@ -1,0 +1,29 @@
+/* the colors of `.App-header` and `.MuiMenu-list` */
+.mobile-key-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    height: 48px;
+    background: #282c34;
+}
+
+.mobile-key-bar button {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: white;
+    font-size: 15px;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-key-bar button:active,
+.mobile-key-bar button[aria-pressed='true'] {
+    background: #61dafb;
+    color: #282c34;
+}
