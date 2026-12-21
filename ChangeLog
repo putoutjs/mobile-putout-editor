@@ -1,3 +1,16 @@
+2026.12.21, v1.27.0
+
+fix:
+- 3c08c2f mobile-putout-editor: build: disable parser.importDynamic for simpleImport
+- 81357c4 mobile-putout-editor: tests, MUI MenuList warning
+
+feature:
+- 507a417 mobile-putout-editor: migrate scripts and config to ESM
+- e416409 mobile-putout-editor: eslint-plugin-putout v32.0.1
+- 817bd0a mobile-putout-editor: @testing-library/jest-dom v8.0.0
+- e6baf85 mobile-putout-editor: @putout/plugin-nodejs v22.0.1
+- de6f857 add additional keys for mobile keyboard to use vim
+
 2026.10.31, v1.26.0
 
 fix:
