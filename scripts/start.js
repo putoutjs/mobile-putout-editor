@@ -1,30 +1,31 @@
-'use strict';
+// Makes the script crash on unhandled rejections instead of silently
+// ignoring them. In the future, promise rejections that are not handled will
+// terminate the Node.js process with a non-zero exit code.
+import fs from 'node:fs';
+// Makes the script crash on unhandled rejections instead of silently
+// ignoring them. In the future, promise rejections that are not handled will
+// terminate the Node.js process with a non-zero exit code.
+import {spawn} from 'node:child_process';
+import rspack from '@rspack/core';
+import {RspackDevServer} from '@rspack/dev-server';
 
+// Do this as the first thing so that any code reading it knows the right env.
 const noop = () => {};
+
+process.on('unhandledRejection', (err) => {
+    throw err;
+});
 
 // Do this as the first thing so that any code reading it knows the right env.
 process.env.BABEL_ENV = 'development';
 process.env.NODE_ENV = 'development';
 
-// Makes the script crash on unhandled rejections instead of silently
+// Ensure environment variables are read before paths are resolved.
+await import('../config/env.js');
 
-// ignoring them. In the future, promise rejections that are not handled will
-
-// terminate the Node.js process with a non-zero exit code.
-process.on('unhandledRejection', (err) => {
-    throw err;
-});
-
-// Ensure environment variables are read.
-require('../config/env');
-
-const fs = require('fs');
-const {spawn} = require('child_process');
-const rspack = require('@rspack/core');
-const {RspackDevServer} = require('@rspack/dev-server');
-const paths = require('../config/paths');
-const configFactory = require('../config/rspack.config');
-const createDevServerConfig = require('../config/rspackDevServer.config');
+const {default: paths} = await import('../config/paths.js');
+const {default: configFactory} = await import('../config/rspack.config.js');
+const {default: createDevServerConfig} = await import('../config/rspackDevServer.config.js');
 
 const isInteractive = process.stdout.isTTY;
 

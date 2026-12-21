@@ -1,7 +1,5 @@
-'use strict';
-
-const path = require('path');
-const fs = require('fs');
+import path from 'node:path';
+import fs from 'node:fs';
 
 // Make sure any symlinks in the project folder are resolved:
 // https://github.com/facebook/create-react-app/issues/637
@@ -26,7 +24,7 @@ const getPublicUrlOrPath = (isEnvDevelopment, homepage, envPublicUrl) => {
     return `/${publicUrl.replace(/^\/+|\/+$/g, '')}/`;
 };
 
-const publicUrlOrPath = getPublicUrlOrPath(process.env.NODE_ENV === 'development', require(resolveApp('package.json')).homepage, process.env.PUBLIC_URL);
+const publicUrlOrPath = getPublicUrlOrPath(process.env.NODE_ENV === 'development', JSON.parse(fs.readFileSync(resolveApp('package.json'), 'utf8')).homepage, process.env.PUBLIC_URL);
 
 const buildPath = process.env.BUILD_PATH || 'build';
 
@@ -55,7 +53,7 @@ const resolveModule = (resolveFn, filePath) => {
 };
 
 // config after eject: we're in ./config/
-module.exports = {
+const paths = {
     dotenv: resolveApp('.env'),
     appPath: resolveApp('.'),
     appBuild: resolveApp(buildPath),
@@ -74,6 +72,7 @@ module.exports = {
     appTsBuildInfoFile: resolveApp('node_modules/.cache/tsconfig.tsbuildinfo'),
     swSrc: resolveModule(resolveApp, 'src/service-worker'),
     publicUrlOrPath,
+    moduleFileExtensions,
 };
 
-module.exports.moduleFileExtensions = moduleFileExtensions;
+export default paths;

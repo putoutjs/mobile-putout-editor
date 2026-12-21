@@ -1,14 +1,16 @@
-'use strict';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import rspack from '@rspack/core';
+import {ReactRefreshRspackPlugin} from '@rspack/plugin-react-refresh';
+import paths from './paths.js';
+import modules from './modules.js';
+import getClientEnvironment from './env.js';
+import createEnvironmentHash from './webpack/persistentCache/createEnvironmentHash.js';
 
-const path = require('path');
-
-const rspack = require('@rspack/core');
-const {ReactRefreshRspackPlugin} = require('@rspack/plugin-react-refresh');
-
-const paths = require('./paths');
-const modules = require('./modules');
-const getClientEnvironment = require('./env');
-const createEnvironmentHash = require('./webpack/persistentCache/createEnvironmentHash');
+const require = createRequire(import.meta.url);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Source maps are resource heavy and can cause out of memory issue for large source files.
 const shouldUseSourceMap = process.env.GENERATE_SOURCEMAP !== 'false';
@@ -21,7 +23,7 @@ const cssModuleRegex = /\.module\.css$/;
 const sassRegex = /\.(scss|sass)$/;
 const sassModuleRegex = /\.module\.(scss|sass)$/;
 
-module.exports = (webpackEnv) => {
+export default (webpackEnv) => {
     const isEnvDevelopment = webpackEnv === 'development';
     const isEnvProduction = webpackEnv === 'production';
     

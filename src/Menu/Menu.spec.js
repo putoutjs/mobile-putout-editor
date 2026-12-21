@@ -80,6 +80,7 @@ test('menu: opens on button click with three items', (t) => {
     const result = view
         .getAllByRole('menuitem')
         .map((item) => item.textContent);
+    
     const expected = [
         'New',
         'New Filesystem',

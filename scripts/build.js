@@ -1,27 +1,25 @@
-'use strict';
+// Makes the script crash on unhandled rejections instead of silently
+// ignoring them. In the future, promise rejections that are not handled will
+// terminate the Node.js process with a non-zero exit code.
+import path from 'node:path';
+import zlib from 'node:zlib';
+import fs from 'fs-extra';
+import rspack from '@rspack/core';
+
+// Do this as the first thing so that any code reading it knows the right env.
+process.on('unhandledRejection', (err) => {
+    throw err;
+});
 
 // Do this as the first thing so that any code reading it knows the right env.
 process.env.BABEL_ENV = 'production';
 process.env.NODE_ENV = 'production';
 
-// Makes the script crash on unhandled rejections instead of silently
+// Ensure environment variables are read before paths are resolved.
+await import('../config/env.js');
 
-// ignoring them. In the future, promise rejections that are not handled will
-
-// terminate the Node.js process with a non-zero exit code.
-process.on('unhandledRejection', (err) => {
-    throw err;
-});
-
-// Ensure environment variables are read.
-require('../config/env');
-
-const path = require('path');
-const fs = require('fs-extra');
-const zlib = require('zlib');
-const rspack = require('@rspack/core');
-const configFactory = require('../config/rspack.config');
-const paths = require('../config/paths');
+const {default: paths} = await import('../config/paths.js');
+const {default: configFactory} = await import('../config/rspack.config.js');
 
 // These sizes are pretty large. We'll warn for bundles exceeding them.
 const WARN_AFTER_BUNDLE_GZIP_SIZE = 512 * 1024;

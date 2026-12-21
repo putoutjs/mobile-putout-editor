@@ -1,11 +1,10 @@
-'use strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import dotenv from 'dotenv';
+import {expand} from 'dotenv-expand';
 
-const fs = require('fs');
-const path = require('path');
-const paths = require('./paths');
-
-// Make sure that including paths.js after env.js will read .env variables.
-delete require.cache[require.resolve('./paths')];
+// paths.js is not imported here, so it reads .env variables when imported after env.js.
+const dotenvPath = path.resolve(fs.realpathSync(process.cwd()), '.env');
 
 const {NODE_ENV} = process.env;
 
@@ -14,13 +13,13 @@ if (!NODE_ENV)
 
 // https://github.com/bkeepers/dotenv#what-other-env-files-can-i-use
 const dotenvFiles = [
-    `${paths.dotenv}.${NODE_ENV}.local`,
+    `${dotenvPath}.${NODE_ENV}.local`,
     // Don't include `.env.local` for `test` environment
     // since normally you expect tests to produce the same
     // results for everyone
-    NODE_ENV !== 'test' && `${paths.dotenv}.local`,
-    `${paths.dotenv}.${NODE_ENV}`,
-    paths.dotenv,
+    NODE_ENV !== 'test' && `${dotenvPath}.local`,
+    `${dotenvPath}.${NODE_ENV}`,
+    dotenvPath,
 ].filter(Boolean);
 
 // Load environment variables from .env* files. Suppress warnings using silent
@@ -30,11 +29,10 @@ const dotenvFiles = [
 // https://github.com/motdotla/dotenv-expand
 for (const dotenvFile of dotenvFiles) {
     if (fs.existsSync(dotenvFile))
-        require('dotenv-expand').expand(
-            require('dotenv').config({
-                path: dotenvFile,
-            }),
-        );
+        expand(dotenv.config({
+            path: dotenvFile,
+            quiet: true,
+        }));
 }
 
 // We support resolving modules according to `NODE_PATH`.
@@ -59,7 +57,7 @@ process.env.NODE_PATH = (process.env.NODE_PATH || '')
 // injected into the application via DefinePlugin in webpack configuration.
 const REACT_APP = /^REACT_APP_/i;
 
-function getClientEnvironment(publicUrl) {
+export default function getClientEnvironment(publicUrl) {
     const raw = Object
         .keys(process.env)
         .filter((key) => REACT_APP.test(key))
@@ -111,5 +109,3 @@ function getClientEnvironment(publicUrl) {
         stringified,
     };
 }
-
-module.exports = getClientEnvironment;

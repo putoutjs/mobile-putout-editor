@@ -2,6 +2,7 @@
   "name": "mobile-putout-editor",
   "version": "1.26.0",
   "private": true,
+  "type": "module",
   "description": "Mobile 🐊Putout Editor",
   "repository": {
     "type": "git",

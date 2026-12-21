@@ -17,6 +17,7 @@ const mount = (overrides = {}) => {
         gistReady = true,
         isVim = false,
     } = overrides;
+    
     const calls = {
         transform: [],
         code: [],

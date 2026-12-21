@@ -23,6 +23,7 @@ const makeGist = (overrides = {}) => {
         id = 'abc',
         version = 'rev1',
     } = overrides;
+    
     const files = {
         'astexplorer.json': {
             content: JSON.stringify({
@@ -57,6 +58,7 @@ const respond = (body, overrides = {}) => {
         ok = true,
         status = 200,
     } = overrides;
+    
     return Promise.resolve({
         ok,
         status,
@@ -147,7 +149,8 @@ test('gist: fetchFromURL: 404 has a message with the snippet id', async (t) => {
         status: 404,
     }));
     
-    const [error] = await tryToCatch(withHash('#/gist/abc', () => fetchFromURL()));
+    const fetchWithHash = withHash('#/gist/abc', () => fetchFromURL());
+    const [error] = await tryToCatch(fetchWithHash);
     
     restore();
     
@@ -164,7 +167,8 @@ test('gist: fetchFromURL: other status is an unknown error', async (t) => {
         status: 500,
     }));
     
-    const [error] = await tryToCatch(withHash('#/gist/abc', () => fetchFromURL()));
+    const fetchWithHash = withHash('#/gist/abc', () => fetchFromURL());
+    const [error] = await tryToCatch(fetchWithHash);
     
     restore();
     

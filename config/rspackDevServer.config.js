@@ -1,6 +1,4 @@
-'use strict';
-
-const paths = require('./paths');
+import paths from './paths.js';
 
 const host = process.env.HOST || '0.0.0.0';
 const sockHost = process.env.WDS_SOCKET_HOST;
@@ -37,7 +35,7 @@ const noopServiceWorker = (servedPath) => (req, res, next) => {
     next();
 };
 
-module.exports = () => ({
+export default () => ({
     // RspackDevServer 4+ introduced a security fix that prevents remote
     // websites from potentially accessing local content through DNS rebinding:
     // https://github.com/webpack/webpack-dev-server/issues/887 (rspack-dev-server equivalent)

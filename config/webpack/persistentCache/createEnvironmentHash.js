@@ -1,8 +1,6 @@
-'use strict';
+import {createHash} from 'node:crypto';
 
-const {createHash} = require('crypto');
-
-module.exports = (env) => {
+export default (env) => {
     const hash = createHash('md5');
     hash.update(JSON.stringify(env));
     

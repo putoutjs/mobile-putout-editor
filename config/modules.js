@@ -1,9 +1,10 @@
-'use strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import resolve from 'resolve';
+import paths from './paths.js';
 
-const fs = require('fs');
-const path = require('path');
-const paths = require('./paths');
-const resolve = require('resolve');
+const require = createRequire(import.meta.url);
 
 /**
  * Get additional module paths based on the baseUrl of a compilerOptions object.
@@ -116,4 +117,4 @@ function getModules() {
     };
 }
 
-module.exports = getModules();
+export default getModules();
