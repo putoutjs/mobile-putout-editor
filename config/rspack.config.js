@@ -121,6 +121,13 @@ export default (webpackEnv) => {
         },
         module: {
             rules: [
+                // `simpleImport` calls `import(url)` with a variable; leave it as native import().
+                {
+                    test: /[\\/](@putout[\\/]bundle|simple-import)[\\/\.]/,
+                    parser: {
+                        importDynamic: false,
+                    },
+                },
                 // Process application JS with SWC (fast transform) + React Compiler (babel pass).
             // Loaders run right-to-left: babel-loader runs React Compiler first,
             // then builtin:swc-loader handles JSX/TS transform and sourcemaps.
@@ -285,7 +292,6 @@ export default (webpackEnv) => {
             }),
         ].filter(Boolean),
         // `simpleImport` in @putout/bundle imports a plugin by a variable name;
-        
         // the app bundles every plugin with static `import()`, so the warning is noise.
         ignoreWarnings: [{
             module: /(@putout[\\/]bundle|simple-import\.js)/,
