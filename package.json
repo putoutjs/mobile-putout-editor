@@ -23,7 +23,7 @@
     "@putout/plugin-extract-keywords-from-variables": "^3.0.0",
     "@putout/plugin-maybe": "^5.1.0",
     "@putout/plugin-merge-destructuring-properties": "^12.3.1",
-    "@putout/plugin-nodejs": "^21.14.0",
+    "@putout/plugin-nodejs": "^22.0.1",
     "@putout/plugin-optional-chaining": "^3.1.0",
     "@putout/plugin-putout": "^29.36.0",
     "@putout/plugin-types": "^10.6.0",
@@ -93,7 +93,6 @@
     "bun": ">=1.39"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@babel/plugin-syntax-jsx": "^8.0.1",
     "@codemirror/view": "^6.43.15",
     "@playwright/test": "^1.64.1",
