@@ -205,6 +205,7 @@ test('app: hash: the gist fills the Transform editor', async (t) => {
 });
 
 test('app: hash: requests the latest revision of the gist', async (t) => {
+    const App = await importApp('hash-request');
     const urls = [];
     
     const restore = stubFetch((url) => {
@@ -217,6 +218,8 @@ test('app: hash: requests the latest revision of the gist', async (t) => {
     });
     
     await withHash('#/gist/abc', async () => {
+        render(<App/>);
+        
         await waitFor(() => {
             if (!urls.length)
                 throw Error('not requested yet');

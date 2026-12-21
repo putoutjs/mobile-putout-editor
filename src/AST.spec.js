@@ -65,6 +65,11 @@ test('ast: valid source does not call setError', async (t) => {
 
 test('ast: invalid source calls setError with the message', async (t) => {
     const errors = [];
+    const push = errors.push.bind(errors);
+    
+    render(
+        <AST isVim={false} source="const = ;" setError={push}/>,
+    );
     
     await waitFor(() => {
         if (!errors.length)

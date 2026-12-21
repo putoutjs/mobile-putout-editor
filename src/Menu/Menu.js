@@ -59,8 +59,10 @@ export default function MainMenu({source, transform, setTransform, setSource, se
                 anchorEl={anchorEl}
                 open={open}
                 onClose={handleClose}
-                MenuListProps={{
-                    'aria-labelledby': 'basic-button',
+                slotProps={{
+                    list: {
+                        'aria-labelledby': 'basic-button',
+                    },
                 }}
             >
                 <MenuItem className="MenuItem" onClick={handleNew}><InsertDriveFileOutlinedIcon/>New</MenuItem>

@@ -147,7 +147,7 @@ test('gist: fetchFromURL: 404 has a message with the snippet id', async (t) => {
         status: 404,
     }));
     
-    const [error] = await tryToCatch(withHash, '#/gist/abc', () => fetchFromURL());
+    const [error] = await tryToCatch(withHash('#/gist/abc', () => fetchFromURL()));
     
     restore();
     
@@ -164,7 +164,7 @@ test('gist: fetchFromURL: other status is an unknown error', async (t) => {
         status: 500,
     }));
     
-    const [error] = await tryToCatch(withHash, '#/gist/abc', () => fetchFromURL());
+    const [error] = await tryToCatch(withHash('#/gist/abc', () => fetchFromURL()));
     
     restore();
     
